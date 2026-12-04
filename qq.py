@@ -41,6 +41,12 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
 
   String? metodePembelajaran;
 
+  // VOLUME VIDEO (Slider)
+  double volumeVideo = 50;
+
+  // WAKTU BELAJAR (RangeSlider) - dalam jam (0 - 24)
+  RangeValues waktuBelajar = const RangeValues(8, 12);
+
   // DATA TOPIK PEMBELAJARAN (DEFAULT)
   final List<String> daftarTopik = [
     'AI',
@@ -140,6 +146,18 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
       (item) =>
           semuaTambahan.contains(item) && !favoritTambahan.contains(item),
     );
+  }
+
+  // Format jam menjadi HH:00
+  String formatJam(double jam) {
+    return '${jam.round().toString().padLeft(2, '0')}:00';
+  }
+
+  // Ikon volume sesuai level
+  IconData get ikonVolume {
+    if (volumeVideo == 0) return Icons.volume_off;
+    if (volumeVideo < 50) return Icons.volume_down;
+    return Icons.volume_up;
   }
 
   // Aksi terhadap materi sesuai kategori yang dipilih
@@ -295,6 +313,142 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
           ],
         ),
       ),
+    );
+  }
+
+  // BAGIAN VOLUME VIDEO (SLIDER) DAN WAKTU BELAJAR (RANGE SLIDER)
+  // (muncul hanya saat Video Pembelajaran dipilih)
+  Widget buildVideoSection() {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: fasilitas['Video Pembelajaran'] != true
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 10, bottom: 4),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.06),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // VOLUME VIDEO
+                  const Text(
+                    'Volume Video',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      Icon(ikonVolume, color: Colors.blue),
+                      Expanded(
+                        child: Slider(
+                          value: volumeVideo,
+                          min: 0,
+                          max: 100,
+                          divisions: 20,
+                          label: '${volumeVideo.round()}%',
+                          activeColor: Colors.blue,
+                          onChanged: (value) {
+                            setState(() {
+                              volumeVideo = value;
+                            });
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: 45,
+                        child: Text(
+                          '${volumeVideo.round()}%',
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
+                  const Divider(),
+                  const SizedBox(height: 10),
+
+                  // WAKTU BELAJAR
+                  const Text(
+                    'Waktu Belajar',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Tentukan rentang waktu belajar Anda: '
+                    '${formatJam(waktuBelajar.start)} - '
+                    '${formatJam(waktuBelajar.end)}',
+                    style: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 13,
+                    ),
+                  ),
+                  RangeSlider(
+                    values: waktuBelajar,
+                    min: 0,
+                    max: 24,
+                    divisions: 24,
+                    labels: RangeLabels(
+                      formatJam(waktuBelajar.start),
+                      formatJam(waktuBelajar.end),
+                    ),
+                    activeColor: Colors.blue,
+                    onChanged: (values) {
+                      setState(() {
+                        waktuBelajar = values;
+                      });
+                    },
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Mulai: ${formatJam(waktuBelajar.start)}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Text(
+                        'Selesai: ${formatJam(waktuBelajar.end)}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Durasi: ${(waktuBelajar.end - waktuBelajar.start).round()} jam',
+                    style: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 
@@ -494,12 +648,14 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
 
                     const SizedBox(height: 15),
 
-                    // VIDEO PEMBELAJARAN
+                    // VIDEO PEMBELAJARAN (DENGAN VOLUME & WAKTU BELAJAR)
                     fasilitasTile(
                       title: 'Video Pembelajaran',
                       subtitle: 'Akses video materi pembelajaran.',
                       icon: Icons.play_circle_fill,
                     ),
+
+                    buildVideoSection(),
 
                     const Divider(),
 
@@ -877,6 +1033,32 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
                                     ? 'Belum ada pilihan'
                                     : hasilFasilitas,
                               ),
+
+                              if (fasilitas['Video Pembelajaran'] == true) ...[
+                                const SizedBox(height: 15),
+
+                                const Text(
+                                  'Volume Video:',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text('${volumeVideo.round()}%'),
+
+                                const SizedBox(height: 15),
+
+                                const Text(
+                                  'Waktu Belajar:',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  '${formatJam(waktuBelajar.start)} - '
+                                  '${formatJam(waktuBelajar.end)} '
+                                  '(${(waktuBelajar.end - waktuBelajar.start).round()} jam)',
+                                ),
+                              ],
 
                               const SizedBox(height: 15),
 
