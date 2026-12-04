@@ -47,6 +47,11 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
   // WAKTU BELAJAR (RangeSlider) - dalam jam (0 - 24)
   RangeValues waktuBelajar = const RangeValues(8, 12);
 
+  // PENGATURAN NOTIFIKASI (SwitchListTile)
+  bool notifikasiAktif = true;
+  bool suaraNotifikasiAktif = true;
+  bool modeGelap = false;
+
   // DATA TOPIK PEMBELAJARAN (DEFAULT)
   final List<String> daftarTopik = [
     'AI',
@@ -576,6 +581,56 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
     );
   }
 
+  // WIDGET SWITCHLISTTILE
+  Widget switchTile({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      decoration: BoxDecoration(
+        color: value ? Colors.blue.withOpacity(0.12) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: value ? Colors.blue : Colors.transparent,
+          width: 1.5,
+        ),
+      ),
+      child: SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 8,
+          vertical: 4,
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight: value ? FontWeight.bold : FontWeight.normal,
+            color: value ? Colors.blue : Colors.black87,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        secondary: Icon(
+          icon,
+          size: 30,
+          color: value ? Colors.blue : Colors.grey,
+        ),
+        value: value,
+        activeColor: Colors.blue,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        onChanged: (nilai) {
+          setState(() {
+            onChanged(nilai);
+          });
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -993,6 +1048,84 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
 
             const SizedBox(height: 25),
 
+            // PENGATURAN NOTIFIKASI (SWITCHLISTTILE)
+            Card(
+              elevation: 3,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Pengaturan Notifikasi',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    const Text(
+                      'Atur notifikasi, suara, dan tampilan notifikasi.',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    // NOTIFIKASI
+                    switchTile(
+                      title: 'Notifikasi',
+                      subtitle: notifikasiAktif ? 'Aktif' : 'Tidak Aktif',
+                      icon: notifikasiAktif
+                          ? Icons.notifications_active
+                          : Icons.notifications_off,
+                      value: notifikasiAktif,
+                      onChanged: (nilai) {
+                        notifikasiAktif = nilai;
+                      },
+                    ),
+
+                    const Divider(),
+
+                    // SUARA NOTIFIKASI
+                    switchTile(
+                      title: 'Suara Notifikasi',
+                      subtitle: suaraNotifikasiAktif ? 'Aktif' : 'Tidak Aktif',
+                      icon: suaraNotifikasiAktif
+                          ? Icons.volume_up
+                          : Icons.volume_off,
+                      value: suaraNotifikasiAktif,
+                      onChanged: (nilai) {
+                        suaraNotifikasiAktif = nilai;
+                      },
+                    ),
+
+                    const Divider(),
+
+                    // TAMPILAN NOTIFIKASI
+                    switchTile(
+                      title: 'Tampilan Notifikasi',
+                      subtitle: modeGelap ? 'Mode Gelap' : 'Mode Terang',
+                      icon: modeGelap ? Icons.dark_mode : Icons.light_mode,
+                      value: modeGelap,
+                      onChanged: (nilai) {
+                        modeGelap = nilai;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
             // TOMBOL SIMPAN
             SizedBox(
               width: double.infinity,
@@ -1120,6 +1253,42 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
                               ),
                               Text(
                                 tindakanTerakhir ?? 'Belum ada tindakan',
+                              ),
+
+                              const SizedBox(height: 15),
+
+                              const Text(
+                                'Notifikasi:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                notifikasiAktif ? 'Aktif' : 'Tidak Aktif',
+                              ),
+
+                              const SizedBox(height: 15),
+
+                              const Text(
+                                'Suara Notifikasi:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                suaraNotifikasiAktif ? 'Aktif' : 'Tidak Aktif',
+                              ),
+
+                              const SizedBox(height: 15),
+
+                              const Text(
+                                'Tampilan Notifikasi:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                modeGelap ? 'Mode Gelap' : 'Mode Terang',
                               ),
                             ],
                           ),
