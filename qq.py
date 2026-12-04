@@ -1,3 +1,4 @@
+```dart
 import 'package:flutter/material.dart';
 
 void main() {
@@ -605,3 +606,80 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
       child: CheckboxListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 8,
+          vertical: 4,
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? Colors.blue : Colors.black87,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        secondary: Icon(
+          icon,
+          size: 30,
+          color: isSelected ? Colors.blue : Colors.grey,
+        ),
+        value: isSelected,
+        activeColor: Colors.blue,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        onChanged: (value) {
+          setState(() {
+            fasilitas[title] = value ?? false;
+          });
+        },
+      ),
+    );
+  }
+
+  // WIDGET RADIOLISTTILE
+  Widget metodeTile({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+  }) {
+    bool isSelected = metodePembelajaran == title;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      decoration: BoxDecoration(
+        color: isSelected ? Colors.blue.withOpacity(0.12) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isSelected ? Colors.blue : Colors.transparent,
+          width: 1.5,
+        ),
+      ),
+      child: RadioListTile<String>(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 8,
+          vertical: 4,
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? Colors.blue : Colors.black87,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        secondary: Icon(
+          icon,
+          size: 30,
+          color: isSelected ? Colors.blue : Colors.grey,
+        ),
+        value: title,
+        groupValue: metodePembelajaran,
+        activeColor: Colors.blue,
+        onChanged: (value) {
+          setState(() {
+            metodePembelajaran = value;
+          });
+        },
+      ),
+    );
+  }
+}
