@@ -40,7 +40,7 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
 
   String? metodePembelajaran;
 
-  // DATA TOPIK PEMBELAJARAN
+  // DATA TOPIK PEMBELAJARAN (DEFAULT)
   final List<String> daftarTopik = [
     'AI',
     'Cyber Security',
@@ -48,11 +48,83 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
     'Mobile',
   ];
 
+  // DATA TOPIK FAVORIT TAMBAHAN BERDASARKAN TOPIK YANG DIMINATI
+  final Map<String, List<String>> topikTambahan = {
+    'AI': [
+      'Machine Learning',
+      'Deep Learning',
+      'NLP',
+      'Computer Vision',
+    ],
+    'Cyber Security': [
+      'Network Security',
+      'Ethical Hacking',
+      'Cryptography',
+      'Digital Forensics',
+    ],
+    'Data Science': [
+      'Data Analysis',
+      'Data Visualization',
+      'Big Data',
+      'Statistics',
+    ],
+    'Mobile': [
+      'Flutter',
+      'Android Development',
+      'iOS Development',
+      'UI/UX Design',
+    ],
+  };
+
   // Topik pembelajaran (ChoiceChip - pilih satu)
   String? topikPembelajaran;
 
   // Topik pembelajaran favorit (FilterChip - pilih banyak)
   final Set<String> topikFavorit = {};
+
+  // Daftar tambahan sesuai topik yang sedang dipilih
+  List<String> get favoritTambahan {
+    if (topikPembelajaran == null) return [];
+    return topikTambahan[topikPembelajaran] ?? [];
+  }
+
+  // Hapus pilihan favorit tambahan yang tidak sesuai topik aktif
+  void bersihkanFavoritTambahan() {
+    final Set<String> semuaTambahan =
+        topikTambahan.values.expand((list) => list).toSet();
+
+    topikFavorit.removeWhere(
+      (item) =>
+          semuaTambahan.contains(item) && !favoritTambahan.contains(item),
+    );
+  }
+
+  Widget buildFilterChip(String topik) {
+    final bool isSelected = topikFavorit.contains(topik);
+
+    return FilterChip(
+      label: Text(
+        topik,
+        style: TextStyle(
+          color: isSelected ? Colors.white : Colors.black87,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+      selected: isSelected,
+      selectedColor: Colors.blue,
+      backgroundColor: Colors.grey.shade200,
+      checkmarkColor: Colors.white,
+      onSelected: (selected) {
+        setState(() {
+          if (selected) {
+            topikFavorit.add(topik);
+          } else {
+            topikFavorit.remove(topik);
+          }
+        });
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -284,9 +356,8 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
                           label: Text(
                             topik,
                             style: TextStyle(
-                              color: isSelected
-                                  ? Colors.white
-                                  : Colors.black87,
+                              color:
+                                  isSelected ? Colors.white : Colors.black87,
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.normal,
@@ -299,6 +370,7 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
                           onSelected: (selected) {
                             setState(() {
                               topikPembelajaran = selected ? topik : null;
+                              bersihkanFavoritTambahan();
                             });
                           },
                         );
@@ -319,64 +391,74 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(15),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Topik Pembelajaran Favorit',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  alignment: Alignment.topCenter,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Topik Pembelajaran Favorit',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 5),
+                      const SizedBox(height: 5),
 
-                    const Text(
-                      'Pilih satu atau lebih topik favorit Anda.',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 13,
+                      const Text(
+                        'Pilih satu atau lebih topik favorit Anda.',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 15),
+                      const SizedBox(height: 15),
 
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: daftarTopik.map((topik) {
-                        final bool isSelected = topikFavorit.contains(topik);
+                      // FAVORIT DEFAULT
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: daftarTopik
+                            .map((topik) => buildFilterChip(topik))
+                            .toList(),
+                      ),
 
-                        return FilterChip(
-                          label: Text(
-                            topik,
-                            style: TextStyle(
-                              color: isSelected
-                                  ? Colors.white
-                                  : Colors.black87,
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                            ),
+                      // FAVORIT TAMBAHAN (MUNCUL SESUAI TOPIK YANG DIMINATI)
+                      if (favoritTambahan.isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        const Divider(),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Tambahan untuk $topikPembelajaran',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue,
                           ),
-                          selected: isSelected,
-                          selectedColor: Colors.blue,
-                          backgroundColor: Colors.grey.shade200,
-                          checkmarkColor: Colors.white,
-                          onSelected: (selected) {
-                            setState(() {
-                              if (selected) {
-                                topikFavorit.add(topik);
-                              } else {
-                                topikFavorit.remove(topik);
-                              }
-                            });
-                          },
-                        );
-                      }).toList(),
-                    ),
-                  ],
+                        ),
+                        const SizedBox(height: 5),
+                        const Text(
+                          'Rekomendasi topik yang sesuai dengan minat Anda.',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: favoritTambahan
+                              .map((topik) => buildFilterChip(topik))
+                              .toList(),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -523,80 +605,3 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
       child: CheckboxListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 8,
-          vertical: 4,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.blue : Colors.black87,
-          ),
-        ),
-        subtitle: Text(subtitle),
-        secondary: Icon(
-          icon,
-          size: 30,
-          color: isSelected ? Colors.blue : Colors.grey,
-        ),
-        value: isSelected,
-        activeColor: Colors.blue,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        onChanged: (value) {
-          setState(() {
-            fasilitas[title] = value ?? false;
-          });
-        },
-      ),
-    );
-  }
-
-  // WIDGET RADIOLISTTILE
-  Widget metodeTile({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-  }) {
-    bool isSelected = metodePembelajaran == title;
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      decoration: BoxDecoration(
-        color: isSelected ? Colors.blue.withOpacity(0.12) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isSelected ? Colors.blue : Colors.transparent,
-          width: 1.5,
-        ),
-      ),
-      child: RadioListTile<String>(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 4,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.blue : Colors.black87,
-          ),
-        ),
-        subtitle: Text(subtitle),
-        secondary: Icon(
-          icon,
-          size: 30,
-          color: isSelected ? Colors.blue : Colors.grey,
-        ),
-        value: title,
-        groupValue: metodePembelajaran,
-        activeColor: Colors.blue,
-        onChanged: (value) {
-          setState(() {
-            metodePembelajaran = value;
-          });
-        },
-      ),
-    );
-  }
-}
