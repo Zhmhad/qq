@@ -77,11 +77,53 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
     ],
   };
 
+  // DATA KATEGORI MATERI
+  final List<String> daftarKategoriMateri = [
+    'Pemrograman',
+    'Jaringan Komputer',
+    'Basis Data',
+    'Kecerdasan Buatan',
+  ];
+
+  // DATA DETAIL MATERI BERDASARKAN KATEGORI
+  final Map<String, Map<String, String>> detailMateri = {
+    'Pemrograman': {
+      'judul': 'Modul Dasar Pemrograman',
+      'deskripsi':
+          'Membahas logika pemrograman, struktur data, algoritma, dan konsep OOP.',
+      'file': 'modul_pemrograman.pdf',
+    },
+    'Jaringan Komputer': {
+      'judul': 'Modul Jaringan Komputer',
+      'deskripsi':
+          'Membahas model OSI/TCP-IP, pengalamatan IP, routing, dan switching.',
+      'file': 'modul_jaringan_komputer.pdf',
+    },
+    'Basis Data': {
+      'judul': 'Modul Basis Data',
+      'deskripsi':
+          'Membahas perancangan ERD, normalisasi, SQL, dan manajemen transaksi.',
+      'file': 'modul_basis_data.pdf',
+    },
+    'Kecerdasan Buatan': {
+      'judul': 'Modul Kecerdasan Buatan',
+      'deskripsi':
+          'Membahas pencarian, representasi pengetahuan, machine learning, dan neural network.',
+      'file': 'modul_kecerdasan_buatan.pdf',
+    },
+  };
+
   // Topik pembelajaran (ChoiceChip - pilih satu)
   String? topikPembelajaran;
 
   // Topik pembelajaran favorit (FilterChip - pilih banyak)
   final Set<String> topikFavorit = {};
+
+  // Kategori materi (DropdownButtonFormField)
+  String? kategoriMateri;
+
+  // Tindakan terakhir terhadap materi (PopupMenuButton)
+  String? tindakanTerakhir;
 
   // Daftar tambahan sesuai topik yang sedang dipilih
   List<String> get favoritTambahan {
@@ -97,6 +139,171 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
     topikFavorit.removeWhere(
       (item) =>
           semuaTambahan.contains(item) && !favoritTambahan.contains(item),
+    );
+  }
+
+  // Aksi terhadap materi sesuai kategori yang dipilih
+  void jalankanTindakan(String tindakan) {
+    if (kategoriMateri == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pilih kategori materi terlebih dahulu.'),
+        ),
+      );
+      return;
+    }
+
+    final Map<String, String> materi = detailMateri[kategoriMateri]!;
+
+    setState(() {
+      tindakanTerakhir = '$tindakan - $kategoriMateri';
+    });
+
+    if (tindakan == 'Lihat Detail') {
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text(
+              materi['judul']!,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.blue,
+              ),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Kategori:',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(kategoriMateri!),
+                const SizedBox(height: 12),
+                const Text(
+                  'Deskripsi:',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(materi['deskripsi']!),
+                const SizedBox(height: 12),
+                const Text(
+                  'File:',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(materi['file']!),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Tutup'),
+              ),
+            ],
+          );
+        },
+      );
+    } else if (tindakan == 'Unduh Materi') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Mengunduh ${materi['file']}...'),
+        ),
+      );
+    } else if (tindakan == 'Bagikan Materi') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Membagikan materi ${materi['judul']}...'),
+        ),
+      );
+    }
+  }
+
+  // WIDGET POPUPMENUBUTTON TINDAKAN MATERI
+  Widget buildTindakanMenu({bool compact = false}) {
+    final bool aktif = kategoriMateri != null;
+
+    return PopupMenuButton<String>(
+      enabled: aktif,
+      tooltip: aktif
+          ? 'Tindakan materi $kategoriMateri'
+          : 'Pilih kategori materi terlebih dahulu',
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      onSelected: jalankanTindakan,
+      itemBuilder: (context) => const [
+        PopupMenuItem<String>(
+          value: 'Lihat Detail',
+          child: Row(
+            children: [
+              Icon(Icons.visibility, color: Colors.blue),
+              SizedBox(width: 10),
+              Text('Lihat Detail'),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'Unduh Materi',
+          child: Row(
+            children: [
+              Icon(Icons.download, color: Colors.blue),
+              SizedBox(width: 10),
+              Text('Unduh Materi'),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'Bagikan Materi',
+          child: Row(
+            children: [
+              Icon(Icons.share, color: Colors.blue),
+              SizedBox(width: 10),
+              Text('Bagikan Materi'),
+            ],
+          ),
+        ),
+      ],
+      child: compact
+          ? Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(
+                Icons.more_vert,
+                color: aktif ? Colors.blue : Colors.grey,
+              ),
+            )
+          : Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+              decoration: BoxDecoration(
+                color: aktif
+                    ? Colors.blue.withOpacity(0.12)
+                    : Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: aktif ? Colors.blue : Colors.grey.shade400,
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.more_vert,
+                    color: aktif ? Colors.blue : Colors.grey,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Pilih Tindakan',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: aktif ? Colors.blue : Colors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 
@@ -208,11 +415,12 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
 
                     const Divider(),
 
-                    // MODUL PDF
+                    // MODUL PDF (DENGAN MENU TINDAKAN MATERI)
                     fasilitasTile(
                       title: 'Modul PDF',
                       subtitle: 'Materi pembelajaran dalam bentuk PDF.',
                       icon: Icons.picture_as_pdf,
+                      trailing: buildTindakanMenu(compact: true),
                     ),
 
                     const Divider(),
@@ -466,6 +674,179 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
 
             const SizedBox(height: 25),
 
+            // KATEGORI MATERI (DROPDOWNBUTTONFORMFIELD)
+            Card(
+              elevation: 3,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Kategori Materi',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    const Text(
+                      'Pilih kategori materi pembelajaran.',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    DropdownButtonFormField<String>(
+                      value: kategoriMateri,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'Kategori Materi',
+                        prefixIcon:
+                            const Icon(Icons.category, color: Colors.blue),
+                        filled: true,
+                        fillColor: Colors.grey.shade100,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: Colors.blue,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                      hint: const Text('Pilih kategori materi'),
+                      items: daftarKategoriMateri.map((kategori) {
+                        return DropdownMenuItem<String>(
+                          value: kategori,
+                          child: Text(kategori),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          kategoriMateri = value;
+                          tindakanTerakhir = null;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            // TINDAKAN TERHADAP MATERI PEMBELAJARAN (POPUPMENUBUTTON)
+            Card(
+              elevation: 3,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  alignment: Alignment.topCenter,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Tindakan Materi Pembelajaran',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      Text(
+                        kategoriMateri == null
+                            ? 'Pilih kategori materi terlebih dahulu '
+                                'untuk menggunakan menu tindakan.'
+                            : 'Tindakan untuk materi $kategoriMateri.',
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 13,
+                        ),
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      if (kategoriMateri != null) ...[
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.picture_as_pdf,
+                                color: Colors.blue,
+                                size: 30,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      detailMateri[kategoriMateri]!['judul']!,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      detailMateri[kategoriMateri]!['file']!,
+                                      style: const TextStyle(
+                                        color: Colors.grey,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+                      ],
+
+                      buildTindakanMenu(),
+
+                      if (tindakanTerakhir != null) ...[
+                        const SizedBox(height: 15),
+                        Text(
+                          'Tindakan terakhir: $tindakanTerakhir',
+                          style: const TextStyle(
+                            color: Colors.blue,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
             // TOMBOL SIMPAN
             SizedBox(
               width: double.infinity,
@@ -490,60 +871,86 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
                             color: Colors.blue,
                           ),
                         ),
-                        content: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Fasilitas Belajar:',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                        content: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Fasilitas Belajar:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
-                            Text(
-                              hasilFasilitas.isEmpty
-                                  ? 'Belum ada pilihan'
-                                  : hasilFasilitas,
-                            ),
-
-                            const SizedBox(height: 15),
-
-                            const Text(
-                              'Metode Pembelajaran:',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                              Text(
+                                hasilFasilitas.isEmpty
+                                    ? 'Belum ada pilihan'
+                                    : hasilFasilitas,
                               ),
-                            ),
-                            Text(
-                              metodePembelajaran ?? 'Belum dipilih',
-                            ),
 
-                            const SizedBox(height: 15),
+                              const SizedBox(height: 15),
 
-                            const Text(
-                              'Topik Pembelajaran:',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                              const Text(
+                                'Metode Pembelajaran:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
-                            Text(
-                              topikPembelajaran ?? 'Belum dipilih',
-                            ),
-
-                            const SizedBox(height: 15),
-
-                            const Text(
-                              'Topik Pembelajaran Favorit:',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                              Text(
+                                metodePembelajaran ?? 'Belum dipilih',
                               ),
-                            ),
-                            Text(
-                              hasilFavorit.isEmpty
-                                  ? 'Belum ada pilihan'
-                                  : hasilFavorit,
-                            ),
-                          ],
+
+                              const SizedBox(height: 15),
+
+                              const Text(
+                                'Topik Pembelajaran:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                topikPembelajaran ?? 'Belum dipilih',
+                              ),
+
+                              const SizedBox(height: 15),
+
+                              const Text(
+                                'Topik Pembelajaran Favorit:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                hasilFavorit.isEmpty
+                                    ? 'Belum ada pilihan'
+                                    : hasilFavorit,
+                              ),
+
+                              const SizedBox(height: 15),
+
+                              const Text(
+                                'Kategori Materi:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                kategoriMateri ?? 'Belum dipilih',
+                              ),
+
+                              const SizedBox(height: 15),
+
+                              const Text(
+                                'Tindakan Terakhir:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                tindakanTerakhir ?? 'Belum ada tindakan',
+                              ),
+                            ],
+                          ),
                         ),
                         actions: [
                           TextButton(
@@ -590,6 +997,7 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
     required String title,
     required String subtitle,
     required IconData icon,
+    Widget? trailing,
   }) {
     bool isSelected = fasilitas[title] ?? false;
 
@@ -603,34 +1011,41 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
           width: 1.5,
         ),
       ),
-      child: CheckboxListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 4,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.blue : Colors.black87,
+      child: Row(
+        children: [
+          Expanded(
+            child: CheckboxListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
+              ),
+              title: Text(
+                title,
+                style: TextStyle(
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  color: isSelected ? Colors.blue : Colors.black87,
+                ),
+              ),
+              subtitle: Text(subtitle),
+              secondary: Icon(
+                icon,
+                size: 30,
+                color: isSelected ? Colors.blue : Colors.grey,
+              ),
+              value: isSelected,
+              activeColor: Colors.blue,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  fasilitas[title] = value ?? false;
+                });
+              },
+            ),
           ),
-        ),
-        subtitle: Text(subtitle),
-        secondary: Icon(
-          icon,
-          size: 30,
-          color: isSelected ? Colors.blue : Colors.grey,
-        ),
-        value: isSelected,
-        activeColor: Colors.blue,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        onChanged: (value) {
-          setState(() {
-            fasilitas[title] = value ?? false;
-          });
-        },
+          if (trailing != null) trailing,
+        ],
       ),
     );
   }
@@ -683,3 +1098,4 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
     );
   }
 }
+```
