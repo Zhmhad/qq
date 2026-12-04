@@ -144,10 +144,10 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
 
   // Aksi terhadap materi sesuai kategori yang dipilih
   void jalankanTindakan(String tindakan) {
-    if (kategoriMateri == null) {
+    if (kategoriMateri == null || fasilitas['Modul PDF'] != true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Pilih kategori materi terlebih dahulu.'),
+          content: Text('Aktifkan Modul PDF dan pilih kategori materi.'),
         ),
       );
       return;
@@ -219,8 +219,8 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
   }
 
   // WIDGET POPUPMENUBUTTON TINDAKAN MATERI
-  Widget buildTindakanMenu({bool compact = false}) {
-    final bool aktif = kategoriMateri != null;
+  Widget buildTindakanMenu() {
+    final bool aktif = kategoriMateri != null && fasilitas['Modul PDF'] == true;
 
     return PopupMenuButton<String>(
       enabled: aktif,
@@ -263,44 +263,132 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
           ),
         ),
       ],
-      child: compact
-          ? Padding(
-              padding: const EdgeInsets.all(8),
-              child: Icon(
-                Icons.more_vert,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
+        decoration: BoxDecoration(
+          color:
+              aktif ? Colors.blue.withOpacity(0.12) : Colors.grey.shade200,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: aktif ? Colors.blue : Colors.grey.shade400,
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.more_vert,
+              color: aktif ? Colors.blue : Colors.grey,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Pilih Tindakan',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
                 color: aktif ? Colors.blue : Colors.grey,
               ),
-            )
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // BAGIAN TINDAKAN MATERI DI DALAM FASILITAS MODUL PDF
+  // (muncul hanya saat Modul PDF dipilih, terhubung dengan kategori materi)
+  Widget buildModulPdfSection() {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: fasilitas['Modul PDF'] != true
+          ? const SizedBox(width: double.infinity)
           : Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 10, bottom: 4),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: aktif
-                    ? Colors.blue.withOpacity(0.12)
-                    : Colors.grey.shade200,
+                color: Colors.blue.withOpacity(0.06),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: aktif ? Colors.blue : Colors.grey.shade400,
-                  width: 1.5,
-                ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.more_vert,
-                    color: aktif ? Colors.blue : Colors.grey,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Pilih Tindakan',
+                  const Text(
+                    'Tindakan Materi Pembelajaran',
                     style: TextStyle(
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: aktif ? Colors.blue : Colors.grey,
+                      color: Colors.blue,
                     ),
                   ),
+                  const SizedBox(height: 5),
+                  if (kategoriMateri == null)
+                    const Text(
+                      'Pilih kategori materi pada menu Kategori Materi '
+                      'terlebih dahulu untuk menggunakan menu tindakan.',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
+                    )
+                  else ...[
+                    Text(
+                      'Kategori: $kategoriMateri',
+                      style: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.picture_as_pdf,
+                          color: Colors.blue,
+                          size: 30,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                detailMateri[kategoriMateri]!['judul']!,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                detailMateri[kategoriMateri]!['file']!,
+                                style: const TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  buildTindakanMenu(),
+                  if (tindakanTerakhir != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      'Tindakan terakhir: $tindakanTerakhir',
+                      style: const TextStyle(
+                        color: Colors.blue,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -415,13 +503,14 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
 
                     const Divider(),
 
-                    // MODUL PDF (DENGAN MENU TINDAKAN MATERI)
+                    // MODUL PDF (TERHUBUNG DENGAN KATEGORI MATERI)
                     fasilitasTile(
                       title: 'Modul PDF',
                       subtitle: 'Materi pembelajaran dalam bentuk PDF.',
                       icon: Icons.picture_as_pdf,
-                      trailing: buildTindakanMenu(compact: true),
                     ),
+
+                    buildModulPdfSection(),
 
                     const Divider(),
 
@@ -696,7 +785,9 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
                     const SizedBox(height: 5),
 
                     const Text(
-                      'Pilih kategori materi pembelajaran.',
+                      'Pilih kategori materi pembelajaran. '
+                      'Kategori ini menentukan materi pada menu tindakan '
+                      'di fasilitas Modul PDF.',
                       style: TextStyle(
                         color: Colors.grey,
                         fontSize: 13,
@@ -740,107 +831,6 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
                       },
                     ),
                   ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // TINDAKAN TERHADAP MATERI PEMBELAJARAN (POPUPMENUBUTTON)
-            Card(
-              elevation: 3,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(15),
-                child: AnimatedSize(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  alignment: Alignment.topCenter,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Tindakan Materi Pembelajaran',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(height: 5),
-
-                      Text(
-                        kategoriMateri == null
-                            ? 'Pilih kategori materi terlebih dahulu '
-                                'untuk menggunakan menu tindakan.'
-                            : 'Tindakan untuk materi $kategoriMateri.',
-                        style: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 13,
-                        ),
-                      ),
-
-                      const SizedBox(height: 15),
-
-                      if (kategoriMateri != null) ...[
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.withOpacity(0.08),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.picture_as_pdf,
-                                color: Colors.blue,
-                                size: 30,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      detailMateri[kategoriMateri]!['judul']!,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    Text(
-                                      detailMateri[kategoriMateri]!['file']!,
-                                      style: const TextStyle(
-                                        color: Colors.grey,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                      ],
-
-                      buildTindakanMenu(),
-
-                      if (tindakanTerakhir != null) ...[
-                        const SizedBox(height: 15),
-                        Text(
-                          'Tindakan terakhir: $tindakanTerakhir',
-                          style: const TextStyle(
-                            color: Colors.blue,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
                 ),
               ),
             ),
@@ -997,7 +987,6 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
     required String title,
     required String subtitle,
     required IconData icon,
-    Widget? trailing,
   }) {
     bool isSelected = fasilitas[title] ?? false;
 
@@ -1011,41 +1000,39 @@ class _FasilitasBelajarPageState extends State<FasilitasBelajarPage> {
           width: 1.5,
         ),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: CheckboxListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 4,
-              ),
-              title: Text(
-                title,
-                style: TextStyle(
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? Colors.blue : Colors.black87,
-                ),
-              ),
-              subtitle: Text(subtitle),
-              secondary: Icon(
-                icon,
-                size: 30,
-                color: isSelected ? Colors.blue : Colors.grey,
-              ),
-              value: isSelected,
-              activeColor: Colors.blue,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              onChanged: (value) {
-                setState(() {
-                  fasilitas[title] = value ?? false;
-                });
-              },
-            ),
+      child: CheckboxListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 8,
+          vertical: 4,
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? Colors.blue : Colors.black87,
           ),
-          if (trailing != null) trailing,
-        ],
+        ),
+        subtitle: Text(subtitle),
+        secondary: Icon(
+          icon,
+          size: 30,
+          color: isSelected ? Colors.blue : Colors.grey,
+        ),
+        value: isSelected,
+        activeColor: Colors.blue,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        onChanged: (value) {
+          setState(() {
+            fasilitas[title] = value ?? false;
+
+            // Reset tindakan jika Modul PDF dinonaktifkan
+            if (title == 'Modul PDF' && value != true) {
+              tindakanTerakhir = null;
+            }
+          });
+        },
       ),
     );
   }
